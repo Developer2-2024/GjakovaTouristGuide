@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gjakova Tourist Guide</title>
+
+<link rel = "icon" type = "image/png" href= "pics/logo.png">
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:#0f0a00;
+color:white;
+}
+
+*{
+box-sizing:border-box;
+}
+
+.topbar{
+position:sticky;
+top:0;
+z-index:9999;
+background:rgba(26, 10, 0, 0.95);
+padding:10px;
+display:flex;
+justify-content:flex-end;
+backdrop-filter: blur(10px);
+border-bottom: 1px solid #3d2600;
+}
+
+.langs button{
+margin-left:6px;
+padding:8px 14px;
+border:none;
+border-radius:8px;
+background:#ff8f00;
+color:white;
+cursor:pointer;
+transition:0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+font-weight:bold;
+box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+}
+
+.langs button:hover{
+transform:translateY(-2px) scale(1.1);
+background:#ffd600;
+color:#000;
+box-shadow: 0 0 15px rgba(255, 214, 0, 0.6);
+}
+
+.langs button:active{
+transform:translateY(1px) scale(0.95);
+}
+
+.hero{
+text-align:center;
+padding:60px 20px;
+background:linear-gradient(135deg,#0f0a00,#2a1800);
+position:relative;
+overflow:hidden;
+}
+
+.hero h1{
+color:#ffd600;
+margin:0;
+font-size: 2.5rem;
+text-shadow: 0 0 20px rgba(255, 214, 0, 0.4);
+animation: textGlow 3s infinite alternate;
+}
+
+.hero p{
+opacity:0.9;
+font-size: 1.2rem;
+margin-top:10px;
+color:#ffcc80;
+}
+
+.container{
+padding:20px;
+display:flex;
+flex-direction:column;
+gap:30px;
+max-width:1200px;
+margin:0 auto;
+}
+
+.card{
+display:flex;
+flex-direction:row;
+background:#1a1000;
+border-radius:20px;
+overflow:hidden;
+opacity:0;
+transform:translateY(50px) scale(0.95);
+filter: blur(5px);
+min-height:280px;
+transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+border: 1px solid #332200;
+cursor: pointer;
+position: relative;
+box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+.card:hover{
+transform:translateY(-10px) scale(1.02);
+box-shadow: 0 20px 50px rgba(0,0,0,0.5), 0 0 20px rgba(255, 143, 0, 0.2);
+border-color: #ff8f00;
+z-index: 10;
+}
+
+.card.show{
+opacity:1;
+transform:translateY(0) scale(1);
+filter: blur(0);
+}
+
+.text{
+flex:1;
+padding:30px;
+display:flex;
+flex-direction:column;
+justify-content:center;
+z-index: 2;
+background: rgba(26, 16, 0, 0.8);
+transition: background 0.3s;
+}
+
+.card:hover .text{
+background: rgba(26, 16, 0, 0.95);
+}
+
+.text h3{
+font-size:28px;
+font-weight:700;
+margin-bottom:12px;
+color:#ffb300;
+}
+
+.text p{
+font-size:16px;
+line-height:1.6;
+opacity:0.9;
+color:#e0e0e0;
+}
+
+.image{
+flex:1;
+position: relative;
+overflow: hidden;
+}
+
+.image img{
+width:100%;
+height:100%;
+object-fit:cover;
+transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.card:hover .image img{
+transform:scale(1.15) rotate(1deg);
+}
+
+.mapbox{
+flex:1;
+display:flex;
+flex-direction:column;
+border-left: 1px solid #3d2600;
+position: relative;
+}
+
+.map{
+width:100%;
+height:100%;
+border:0;
+min-height:280px;
+filter: grayscale(80%) contrast(120%);
+transition: filter 0.5s ease;
+}
+
+.card:hover .map{
+filter: grayscale(0%) contrast(100%);
+}
+
+.mapbtn{
+text-align:center;
+padding:15px;
+background:#ff8f00;
+color:white;
+text-decoration:none;
+font-weight:bold;
+transition:0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+position: relative;
+overflow: hidden;
+}
+
+.mapbtn::after{
+content: '';
+position: absolute;
+top:50%;
+left:50%;
+width:0;
+height:0;
+background: rgba(255,255,255,0.2);
+border-radius:50%;
+transform:translate(-50%, -50%);
+transition: width 0.6s ease, height 0.6s ease;
+}
+
+.mapbtn:hover::after{
+width:300px;
+height:300px;
+}
+
+.mapbtn:hover{
+background:#ffb300;
+color:#000;
+letter-spacing: 1px;
+}
+
+.footer{
+padding:40px;
+text-align:center;
+background:#080400;
+border-top: 1px solid #1f1500;
+margin-top:40px;
+}
+
+.credits{
+margin-top:15px;
+opacity:0.7;
+font-size: 0.9rem;
+}
+
+.sponsor{
+margin:20px;
+padding:30px;
+border-radius:24px;
+background:linear-gradient(135deg,#2d1b00,#432b00);
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:25px;
+opacity:0;
+transform:translateY(50px) scale(0.95);
+filter: blur(5px);
+transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+overflow:hidden;
+border: 1px solid #5d3a00;
+box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+position: relative;
+}
+
+.sponsor::before{
+content: '';
+position: absolute;
+top:-50%;
+left:-50%;
+width:200%;
+height:200%;
+background: radial-gradient(circle, rgba(255,143,0,0.1) 0%, transparent 70%);
+opacity:0;
+transition: opacity 0.5s ease;
+pointer-events: none;
+}
+
+.sponsor:hover::before{
+opacity:1;
+}
+
+.sponsor:hover{
+transform:translateY(-5px) scale(1.01);
+box-shadow: 0 25px 60px rgba(0,0,0,0.5), 0 0 30px rgba(255, 143, 0, 0.15);
+border-color: #ff8f00;
+}
+
+.sponsor.show{
+opacity:1;
+transform:translateY(0) scale(1);
+filter: blur(0);
+}
+
+.sponsor-left{
+display:flex;
+align-items:center;
+gap:25px;
+flex:1;
+z-index: 2;
+}
+
+.logo-placeholder{
+width:140px;
+height:140px;
+border-radius:18px;
+border:2px dashed rgba(255, 179, 0, 0.4);
+display:flex;
+align-items:center;
+justify-content:center;
+text-align:center;
+padding:10px;
+font-size:14px;
+opacity:0.8;
+flex-shrink:0;
+background: rgba(0,0,0,0.2);
+transition: transform 0.4s ease;
+}
+
+.sponsor:hover .logo-placeholder{
+transform: rotate(5deg) scale(1.05);
+border-color: #ffd600;
+}
+
+.sponsor-text h2{
+margin:0 0 10px 0;
+font-size:32px;
+color:#ffd600;
+text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+}
+
+.sponsor-text p{
+margin:0;
+font-size:18px;
+line-height:1.6;
+opacity:0.95;
+}
+
+.visit-btn{
+padding:16px 32px;
+background:#ff8f00;
+color:white;
+text-decoration:none;
+border-radius:14px;
+font-weight:bold;
+font-size:1.1rem;
+transition:0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+white-space:nowrap;
+box-shadow: 0 5px 15px rgba(255, 143, 0, 0.3);
+z-index: 2;
+}
+
+.visit-btn:hover{
+background:#ffb300;
+color:#000;
+transform:translateY(-4px) scale(1.05);
+box-shadow: 0 10px 25px rgba(255, 179, 0, 0.5);
+}
+
+.visit-btn:active{
+transform:translateY(-1px) scale(1.02);
+}
+
+@media (max-width: 768px) {
+.card{
+flex-direction:column;
+min-height:auto;
+}
+
+.text h3{
+font-size:24px;
+}
+
+.text p{
+font-size:15px;
+line-height:1.5;
+}
+
+.image{
+width:100%;
+height:220px;
+}
+
+.mapbox{
+border-left:none;
+border-top: 1px solid #3d2600;
+}
+
+.map{
+min-height:220px;
+}
+
+.sponsor{
+flex-direction:column;
+text-align:center;
+padding:25px;
+}
+
+.sponsor-left{
+flex-direction:column;
+}
+
+.sponsor-text h2{
+font-size:26px;
+}
+
+.sponsor-text p{
+font-size:16px;
+}
+
+.logo-placeholder{
+width:120px;
+height:120px;
+}
+}
+
+html{
+scroll-behavior:smooth;
+}
+
+@keyframes textGlow {
+0% { text-shadow: 0 0 10px rgba(255, 214, 0, 0.2); }
+100% { text-shadow: 0 0 25px rgba(255, 214, 0, 0.8); }
+}
+
+.card.show{
+animation: cardIn 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+@keyframes cardIn{
+0%{
+opacity:0;
+transform:translateY(60px) scale(0.9);
+filter: blur(10px);
+}
+100%{
+opacity:1;
+transform:translateY(0) scale(1);
+filter: blur(0);
+}
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+<div class="langs">
+<button onclick="setLang('en')">EN</button>
+<button onclick="setLang('sq')">SQ</button>
+<button onclick="setLang('de')">DE</button>
+</div>
+</div>
+
+<div class="hero">
+<h1 id="title"></h1>
+<p id="subtitle"></p>
+</div>
+
+<div class="container" id="list"></div>
+
+<div class="sponsor" id="sponsor">
+<div class="sponsor-left">
+
+<div class="logo-placeholder">
+<img src="pics/elpunto-logo.jpg"
+style="width:100%;height:100%;object-fit:cover;border-radius:16px;">
+</div>
+
+<div class="sponsor-text">
+<h2 id="sponsorTitle"></h2>
+<p id="sponsorText"></p>
+</div>
+
+</div>
+
+<a class="visit-btn" id="visitBtn" target="_blank"
+href="https://www.instagram.com/pizzaelpunto?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==">
+Visit
+</a>
+</div>
+
+<div class="footer">
+<div id="devs"></div>
+<div class="credits">Credit: Egli Hoti, Tiara Kamberi, Leon Hasi, Erris Domi, Luiz Berisha, Detar Sylhasi, Renisa Zhaveli, Yllza Domi, Erlinda Nimonaj, Alisa Kodraj, Viola Qarri, Alea Zeka, Lorea Krasniqi, Mjalta Dashi, Lyra Meqa, Rreze Bytyqi, Vlera Lipoveci, Olsa Delija, Eda Zhaveli</div>
+</div>
+
+<script>
+    
+const data = {
+en:{
+title:"Gjakova Guide",
+subtitle:"Explore history, nature and culture of Gjakova",
+devs:"Head Developers: Alban Gjoklaj, Inri Muqaj",
+sponsorTitle:"Sponsored by El Punto",
+sponsorText:"Where every slice tells a story and every flavor brings people together — El Punto transforms simple moments into unforgettable memories in the heart of Gjakova.",
+visit:"Visit",
+places:[
+["Çabrati","One of the most popular recreational areas in the city of Gjakova. Known for its green nature and clean air,Çabrati offers space for walking and relaxing, as well as beautiful panoramic views of the city.","42.3922222,20.4111111","Çabrati.jpg"],
+["Radoniqi Lake","Built as an artificial reservoir, this lake is of great importance for the water supply of the region. In addition, it represents one of the most beautiful natural areas for relaxation and tourist visits.","42.4893346,20.4172714","Radoniqi.jpg"],
+["Shkukëza","A natural formation with special landscape values. This place attracts visitors because of its wild nature and opportunities for exploration and photography.","42.3600574,20.4211405","Shkugëza.JPG"],
+["Kusari Cave","Located near Gjakova, it is a natural cave formed over the years by water. It is surrounded by beautiful nature and is a suitable place for visitors who want exploration and tranquility","42.3194705,20.4468334","Shpella-e-Kusarit.jpg"],
+
+["The Hadum mosque","The Hadum Mosque (1594/95) from the 16th century is a symbol of the city of Gjakova, with which the beginning of urban civic life is associated, and at the same time it represents the cultural, educational and literary center of the city of Gjakova.","Hadum Mosque Gjakova Kosovo","The Hadum mosque.jpg"],
+["The Church of Saint Ndout and the Church of Saint Peter","These two shrines are monuments of Catholic religious cult, which were built in the Catholic neighborhood around 1882 by the Franciscans, among whom it is worth mentioning the Austrian Emilio Gabes Kles.","Saint Anthony Church Gjakova Kosovo","The Church of Saint Ndout and the Church of Saint Peter.jpg"],
+["The Grand Bazaar"," Old - Craftsmen, with the development of their crafts, began the formation of the Grand Bazaar, initially building several shops with stalls where they were placed, and then expanding further with more buildings, roads, bridges, fountains, etc.","Old Bazaar Gjakova Kosovo","The Grand Bazaar.jpg"],
+["Clock Tower"," Symbol of the city's development (1597) - As one of the tallest buildings in that city, the Clock Tower with its clock and bell chimed and told citizens about the opening times of the bazaar and the times of prayer.","Clock Tower Gjakova Kosovo","Clock Tower.jpg"],
+["Traditional House (Ethnographic Museum 19th century, year 1840)"," This house is unique of its kind in the city and beyond. It is beautifully represented by the style of construction with a semicircular, open and closed porch, with a large number of windows and other interior and exterior features, now the Ethnographic Museum of the city of Gjakova.","Ethnographic Museum Gjakova Kosovo","Traditional House (Ethnographic Museum 19th century, year 1840).JPG"],
+["The Great Balkan Autocephalous Temple (16th century)"," It is one of the oldest objects, which belongs to the Sadi dynasty. From the beginning to the present, religious rituals have been performed there.","Tekke Gjakova Kosovo","The Great Balkan Autocephalous Temple (16th century).JPG"],
+["Hani i Haraqija"," One of the first inns or guesthouses which served as temporary accommodation, for a few days, for villagers and merchants who came from other parts of Kosovo. The inns were closely linked to the activities of the bazaars, especially the markets. Even today, you can taste the traditional delicacies of the area, such as the Gakevës stew.","Haraqija Inn Gjakova Kosovo","Hani i Haraqija.jpg"],
+["Abdullah Pasha Dreni Tower - (18th century)"," Located at the entrance to the old part of the city, it is known as the symbol of the Prizren League of the Gjakova branch. It is a typical urban tower, special and characteristic due to the large number of francs.","Abdullah Pasha Tower Gjakova Kosovo","Abdullah Pasha Dreni Tower.jpg"]
+]
+},
+
+sq:{
+title:"Udhëzuesi i Gjakovës",
+subtitle:"Eksploro historinë, natyrën dhe kulturën e Gjakovës",
+devs:"Zhvillues Kryesorë: Alban Gjoklaj, Inri Muqaj",
+sponsorTitle:"Sponsoruar nga El Punto",
+sponsorText:"Aty ku çdo copë pizze tregon një histori dhe çdo shije bashkon njerëzit — El Punto i kthen momentet e thjeshta në kujtime të paharrueshme në zemër të Gjakovës.",
+visit:"Vizito",
+places:[
+["Çabrati","Një nga zonat më të njohura rekreative në qytetin e Gjakovës. I njohur për natyrën e gjelbër dhe ajrin e pastër, Çabrati ofron hapësirë për ecje dhe relaksim, si dhe pamje të bukura panoramike të qytetit.","42.3922222,20.4111111","Çabrati.JPG"],
+["Liqeni Radoniqi","I ndërtuar si një rezervuar artificial, ky liqen është me rëndësi të madhe për furnizimin me ujë të rajonit. Për më tepër, ai përfaqëson një nga zonat më të bukura natyrore për relaks dhe vizita turistike.","42.4893346,20.4172714","Radoniqi.jpg"],
+["Shkukëza","Një formacion natyror me vlera të veçanta peizazhi. Ky vend tërheq vizitorë për shkak të natyrës së tij të egër dhe mundësive për eksplorim dhe fotografi.","42.3600574,20.4211405","Shkugëza.JPG"],
+["Shpella Kusari","E vendosur pranë Gjakovës, është një shpellë natyrore e formuar ndër vite nga uji. Ajo është e rrethuar nga natyra e bukur dhe është një vend i përshtatshëm për vizitorët që duan eksplorim dhe qetësi.","42.3194705,20.4468334","Shpella-e-Kusarit.jpg"],
+
+["Xhamia e Hadumit","Xhamia e Hadumit (1594/95) nga shekulli i 16-të është simbol i qytetit të Gjakovës, me të cilën lidhet fillimi i jetës urbane qytetare, dhe në të njëjtën kohë ajo përfaqëson qendrën kulturore, arsimore dhe letrare të qytetit të Gjakovës.","Hadum Mosque Gjakova Kosovo","The Hadum mosque.jpg"],
+["Kisha e Shën Ndout dhe Kisha e Shën Pjetrit","Këto dy faltore janë monumente të kultit fetar katolik, të cilat u ndërtuan në lagjen katolike rreth vitit 1882 nga françeskanët, ndër të cilët vlen të përmendet austriaku Emilio Gabes Kles.","Saint Anthony Church Gjakova Kosovo","The Church of Saint Ndout and the Church of Saint Peter.jpg"],
+["Çarshia e Madhe","Zejtarët, me zhvillimin e zanateve të tyre, filluan formimin e Çarshisë së Madhe, fillimisht duke ndërtuar disa dyqane me tezga dhe më pas duke u zgjeruar me ndërtesa, rrugë, ura dhe burime.","Old Bazaar Gjakova Kosovo","The Grand Bazaar.jpg"],
+["Sahat Kulla","Simbol i zhvillimit të qytetit (1597) - si një nga ndërtesat më të larta të qytetit, ajo u tregonte qytetarëve kohën e hapjes së pazarit dhe kohën e lutjeve.","Clock Tower Gjakova Kosovo","Clock Tower.jpg"],
+["Shtëpia Tradicionale (Muzeu Etnografik shekulli 19, viti 1840)","Kjo shtëpi është unike në llojin e saj në qytet dhe më gjerë, me një stil ndërtimi me verandë gjysmërrethore të hapur dhe të mbyllur.","Ethnographic Museum Gjakova Kosovo","Traditional House (Ethnographic Museum 19th century, year 1840).JPG"],
+["Tempulli i Madh Autoqefal Ballkanik (shekulli 16)","Është një nga objektet më të vjetra që i përket dinastisë Sadi. Nga fillimi deri sot aty kryhen rituale fetare.","Tekke Gjakova Kosovo","The Great Balkan Autocephalous Temple (16th century).JPG"],
+["Hani i Haraqisë","Një nga hanet e para që shërbeu si akomodim i përkohshëm për fshatarë dhe tregtarë nga pjesë të tjera të Kosovës. Edhe sot mund të shijohen ushqime tradicionale si gjella e Gjakovës.","Haraqija Inn Gjakova Kosovo","Hani i Haraqija.jpg"],
+["Kulla e Abdullah Pashës Dreni - (shekulli 18)","E vendosur në hyrje të pjesës së vjetër të qytetit, është simbol i Lidhjes së Prizrenit të degës së Gjakovës.","Abdullah Pasha Tower Gjakova Kosovo","Abdullah Pasha Dreni Tower.jpg"]
+]
+},
+
+de:{
+title:"Reiseführer Gjakova",
+subtitle:"Entdecken Sie Geschichte, Natur und Kultur von Gjakova",
+devs:"Hauptentwickler: Alban Gjoklaj, Inri Muqaj",
+sponsorTitle:"Gesponsert von El Punto",
+sponsorText:"Wo jede Pizzascheibe eine Geschichte erzählt und jeder Geschmack Menschen zusammenbringt — El Punto verwandelt einfache Momente im Herzen von Gjakova in unvergessliche Erinnerungen.",
+visit:"Besuchen",
+places:[
+["Çabrati","Eines der beliebtesten Naherholungsgebiete in der Stadt Gjakova. Bekannt für seine grüne Natur und die saubere Luft, bietet Çabrati Raum für Spaziergänge und Entspannung sowie wunderschöne Panoramablicke auf die Stadt.","42.3922222,20.4111111","Çabrati.JPG"],
+["Radoniqi-See","Als künstlicher Stausee angelegt, ist dieser See von großer Bedeutung für die Wasserversorgung der Region. Darüber hinaus zählt er zu den schönsten Naturgebieten für Erholung und touristische Ausflüge.","42.4893346,20.4172714","Radoniqi.jpg"],
+["Shkukëza","Eine natürliche Formation von besonderem landschaftlichem Wert. Dieser Ort zieht Besucher durch seine wilde Natur sowie die Möglichkeiten zur Erkundung und zum Fotografieren an.","42.3600574,20.4211405","Shkugëza.JPG"],
+["Kusari-Höhle","Nahe Gjakova gelegen, handelt es sich um eine natürliche Höhle, die im Laufe der Zeit durch das Wirken des Wassers geformt wurde. Sie ist von wunderschöner Natur umgeben und ein idealer Ort für Besucher, die Erkundung und Ruhe suchen.","42.3194705,20.4468334","Shpella-e-Kusarit.jpg"],
+
+["Die Hadum-Moschee","Die Hadum-Moschee (1594/95) aus dem 16. Jahrhundert ist ein Wahrzeichen der Stadt Gjakova; mit ihr wird der Beginn des städtischen Bürgerlebens assoziiert, und zugleich repräsentiert sie das kulturelle, bildungspolitische und literarische Zentrum der Stadt Gjakova.","Hadum Mosque Gjakova Kosovo","The Hadum mosque.jpg"],
+["Die Kirche des Heiligen Antonius und die Kirche der Heiligen Petrus und Paulus","Diese beiden Gotteshäuser sind Denkmäler des katholischen Kultus; sie wurden um 1882 von den Franziskanern im katholischen Viertel errichtet – unter ihnen ist insbesondere der Österreicher Emilio Gabes Kles zu erwähnen.","Saint Anthony Church Gjakova Kosovo","The Church of Saint Ndout and the Church of Saint Peter.jpg"],
+["Der Große Basar (Alt)","Mit der Weiterentwicklung ihres Handwerks begannen die Handwerker, den Großen Basar zu gestalten: Zunächst errichteten sie mehrere Läden mit Verkaufsständen, um das Areal anschließend durch weitere Gebäude, Straßen, Brücken, Brunnen und Ähnliches zu erweitern.","Old Bazaar Gjakova Kosovo","The Grand Bazaar.jpg"],
+["Der Uhrturm – Symbol der städtischen Entwicklung (1597)","Als eines der höchsten Bauwerke der Stadt verkündete der Uhrturm mit seiner Uhr und seinem Glockenschlag den Bürgern die Öffnungszeiten des Basars sowie die Gebetszeiten.","Clock Tower Gjakova Kosovo","Clock Tower.jpg"],
+["Das Traditionelle Haus (Ethnografisches Museum; 19. Jahrhundert, erbaut 1840)","Dieses Haus ist in seiner Art einzigartig – nicht nur innerhalb der Stadt, sondern weit darüber hinaus. Es besticht durch seinen Baustil, der sich durch eine halbrunde, teils offene, teils geschlossene Veranda sowie eine Vielzahl von Fenstern und weiteren architektonischen Details auszeichnet; heute beherbergt das Gebäude das Ethnografische Museum der Stadt Gjakova.","Ethnographic Museum Gjakova Kosovo","Traditional House (Ethnographic Museum 19th century, year 1840).JPG"],
+["Der Große Balkan-Tempel der Autokephalen (16. Jahrhundert)","Es handelt sich um eines der ältesten Bauwerke, das der Sadi-Dynastie zuzuordnen ist. Von seiner Entstehung bis zum heutigen Tage werden dort religiöse Rituale abgehalten.","Tekke Gjakova Kosovo","The Great Balkan Autocephalous Temple (16th century).JPG"],
+["Hani i Haraqija","Eines der ersten Gasthäuser oder Herbergen, die als vorübergehende Unterkunft – meist für wenige Tage – für Dorfbewohner und Händler dienten, welche aus anderen Teilen des Kosovo anreisten. Diese Gasthäuser waren eng mit dem Treiben auf den Basaren, insbesondere den Marktplätzen, verknüpft. Noch heute lassen sich hier traditionelle Spezialitäten der Region verkosten, wie etwa der Gakevës-Eintopf.","Haraqija Inn Gjakova Kosovo","Hani i Haraqija.jpg"],
+["Turm des Abdullah Pascha Dreni – (18. Jahrhundert)","Am Eingang zur Altstadt gelegen, gilt dieser Turm als Symbol der Liga von Prizren (Zweigstelle Gjakova). Es handelt sich um einen typischen städtischen Wohnturm.","Abdullah Pasha Tower Gjakova Kosovo","Abdullah Pasha Dreni Tower.jpg"]
+]
+}
+};
+
+function setLang(l){
+const d=data[l];
+
+document.getElementById("title").innerText=d.title;
+document.getElementById("subtitle").innerText=d.subtitle;
+document.getElementById("devs").innerText=d.devs;
+
+document.getElementById("sponsorTitle").innerText=d.sponsorTitle;
+document.getElementById("sponsorText").innerText=d.sponsorText;
+document.getElementById("visitBtn").innerText=d.visit;
+
+const box=document.getElementById("list");
+box.innerHTML="";
+
+d.places.forEach((p,i)=>{
+const card=document.createElement("div");
+card.className="card";
+
+card.innerHTML=`
+<div class="text">
+<h3>${p[0]}</h3>
+<p>${p[1]}</p>
+</div>
+
+<div class="image">
+<img src="pics/${p[3]}">
+</div>
+
+<div class="mapbox">
+<iframe class="map"
+src="https://maps.google.com/maps?hl=en&q=${encodeURIComponent(p[2])}&z=16&output=embed"></iframe>
+
+<a class="mapbtn" target="_blank"
+href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p[2])}">
+Open Map
+</a>
+</div>
+`;
+
+box.appendChild(card);
+setTimeout(()=>card.classList.add("show"),60*i);
+});
+
+setTimeout(()=>{
+document.getElementById("sponsor").classList.add("show");
+},400);
+}
+
+setLang("en");
+
+</script>
+
+</body>
+</html>
